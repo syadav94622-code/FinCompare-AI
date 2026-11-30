@@ -10,3 +10,15 @@ For each factual claim, supply one or more evidence IDs and short verbatim quote
 def build_prompt(question, chunks):
     evidence = [{k: c[k] for k in ('chunk_id', 'company', 'fiscal_year', 'report', 'page', 'text')} for c in chunks]
     return json.dumps({'question': question, 'evidence': evidence}, ensure_ascii=False)
+
+SYSTEM_PROMPT += """
+STRICT EVIDENCE RULES:
+1. Copy every evidence quotation verbatim from the supplied chunk.
+2. Never paraphrase, correct spelling, or reconstruct evidence quotations.
+3. Preserve the original numbers, punctuation and word order.
+4. For financial tables, quote the metric name and adjacent numerical values exactly as extracted, including intervening text.
+5. Use short, contiguous quotations of at least 15 characters.
+6. Every numerical value in a claim must appear in its supporting quotation or fiscal-year metadata.
+7. Do not invent or modify chunk IDs.
+8. If exact supporting evidence is unavailable, return not_found.
+"""

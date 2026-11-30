@@ -1,4 +1,4 @@
-
+﻿
 import time
 import streamlit as st
 
@@ -7,26 +7,88 @@ def open_evidence(company, page):
     st.session_state[f"page_{company}"] = int(page)
     st.session_state["navigation"] = "Evidence Viewer"
 
+
 def run_pipeline(question):
+
     start = time.perf_counter()
 
-    # Temporary test response until integration
-    result = {
-        "status": "error",
-        "answer": (
-            "Chatbot interface is working. "
-            "Retrieval and generation modules "
-            "are not connected yet."
-        ),
-        "citations": [],
-        "mode": "none"
-    }
+    try:
 
+        from src.retrieval import search
+        from generation.answer_generator import generate_answer
+
+        companies = [
+            "TCS",
+            "Infosys",
+            "HCLTech"
+        ]
+
+        # Identify explicitly mentioned companies
+        selected_companies = [
+            company for company in companies
+            if company.lower() in question.lower()
+        ]
+
+        if not selected_companies:
+            selected_companies = companies
+
+        # Retrieve actual annual report evidence
+        grouped_results = search(
+            question=question,
+            companies=selected_companies,
+            fiscal_year="FY2026",
+            mode="hybrid",
+            top_k=3
+        )
+
+        retrieved_chunks = []
+
+        # Convert retrieval output into generation format
+        for company, chunks in grouped_results.items():
+
+            for chunk in chunks:
+
+                record = dict(chunk)
+
+                record["company"] = company
+
+                record["page"] = int(
+                    chunk["pdf_page"]
+                )
+
+                record["report"] = chunk["report_id"]
+
+                retrieved_chunks.append(record)
+
+        # Generate report-grounded answer
+        result = generate_answer(
+            question,
+            retrieved_chunks
+        )
+
+        # Preserve evidence for evaluation
+        result["retrieved_chunks"] = retrieved_chunks
+
+        result["retrieval_mode"] = "hybrid"
+
+    except Exception as error:
+
+        result = {
+            "status": "error",
+            "answer": f"Pipeline execution failed: {error}",
+            "citations": [],
+            "retrieved_chunks": [],
+            "mode": "none"
+        }
+
+    # Measure complete end-to-end execution time
     result["latency_ms"] = round(
-        (time.perf_counter() - start) * 1000, 2
+        (time.perf_counter() - start) * 1000,
+        2
     )
 
     return result
+
 
 
 def display_response(result,message_id):
@@ -179,3 +241,4 @@ def render_chatbot():
             "role": "assistant",
             "result": result
         })
+
