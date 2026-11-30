@@ -45,7 +45,6 @@ def search_by_keywords(question, chunk_texts):
     chunk_words, bm25_index = make_bm25_index(chunk_texts)
     scores = bm25_index.get_scores(question_words)
 
-    # Sort every chunk by its BM25Plus score.
     positions = list(range(len(chunk_texts)))
     positions.sort(key=lambda position: scores[position], reverse=True)
 
@@ -57,34 +56,59 @@ def load_embedding_model():
     """Load MiniLM once while the program is running."""
     from sentence_transformers import SentenceTransformer
 
-    return SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
+    model_name = "sentence-transformers/all-MiniLM-L6-v2"
+    return SentenceTransformer(model_name)
 
 
 @lru_cache(maxsize=8)
 def make_chunk_vectors(chunk_texts):
     """Turn each chunk into a meaning vector and reuse the vectors."""
     model = load_embedding_model()
-    return model.encode(list(chunk_texts), normalize_embeddings=True)
+
+    return model.encode(
+        list(chunk_texts),
+        normalize_embeddings=True
+    )
 
 
 def search_by_meaning(question, chunk_texts):
-    """Return chunk positions, closest meaning first."""
+    """Use FAISS to return chunks in order of meaning similarity."""
+    import faiss
+    import numpy as np
+
     if not chunk_texts:
         return []
 
     model = load_embedding_model()
-    question_vector = model.encode(question, normalize_embeddings=True)
+
+    # Make a vector for the question.
+    question_vector = model.encode(
+        [question],
+        normalize_embeddings=True
+    )
+
+    # Get the saved vectors for all chunks.
     chunk_vectors = make_chunk_vectors(chunk_texts)
 
-    scores = chunk_vectors.dot(question_vector)
-    positions = list(range(len(chunk_texts)))
-    positions.sort(key=lambda position: scores[position], reverse=True)
+    # FAISS needs vectors in float32 format.
+    question_vector = np.asarray(question_vector, dtype="float32")
+    chunk_vectors = np.asarray(chunk_vectors, dtype="float32")
 
-    return positions
+    # Make a FAISS index that compares vectors using inner product.
+    index = faiss.IndexFlatIP(chunk_vectors.shape[1])
+
+    # Add all chunk vectors to the index.
+    index.add(chunk_vectors)
+
+    # Ask FAISS to return all chunks, from most similar to least similar.
+    scores, positions = index.search(question_vector, len(chunk_texts))
+
+    # Return the chunk positions in ranked order.
+    return positions[0].tolist()
 
 
 def combine_search_results(keyword_positions, meaning_positions):
-    """Combine rankings with reciprocal rank fusion."""
+    """Combine the two rankings using reciprocal rank fusion."""
     points = {}
 
     for ranking in [keyword_positions, meaning_positions]:
@@ -97,12 +121,12 @@ def combine_search_results(keyword_positions, meaning_positions):
     return sorted(points, key=points.get, reverse=True)
 
 
-def search(question, companies, fiscal_year, mode="hybrid", top_k=2):
+def search(question, companies, fiscal_year, mode="hybrid", top_k=5):
     """
     Search chunks for each company.
 
     mode can be "keyword", "semantic", or "hybrid".
-    Returns a dictionary containing the original chunk records.
+    Returns original chunk records, including their page details.
     """
     if mode not in ["keyword", "semantic", "hybrid"]:
         raise ValueError("Choose keyword, semantic, or hybrid.")
@@ -125,7 +149,10 @@ def search(question, companies, fiscal_year, mode="hybrid", top_k=2):
 
         for chunk in all_chunks:
             same_company = chunk["company"].strip().lower() == company.lower()
-            same_year = chunk["fiscal_year"].strip().lower() == fiscal_year.strip().lower()
+            same_year = (
+                chunk["fiscal_year"].strip().lower()
+                == fiscal_year.strip().lower()
+            )
 
             if same_company and same_year and chunk["text"].strip():
                 selected_chunks.append(chunk)
@@ -158,4 +185,5 @@ def search(question, companies, fiscal_year, mode="hybrid", top_k=2):
                 break
 
     return results
+
 
