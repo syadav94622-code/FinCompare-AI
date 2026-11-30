@@ -156,3 +156,11 @@ Known limitations: multi-column PDF extraction can distort tables; the first sem
 Repository: https://github.com/syadav94622-code/FinCompare-AI
 
 Last confirmed integration commit: 1e3e445 (merge with optional FAISS and NumPy fallback). The repository also contains the separate REPORT.md challenge deliverable; its word count and content should be checked against the student brief. The commit is a recorded integration milestone, not proof of compliance with the original code-freeze deadline.
+
+## 🚀 Live Demo
+
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Streamlit-red?style=for-the-badge&logo=streamlit)](https://fincompare-ai.streamlit.app/)
+
+**Access the live application:** https://fincompare-ai.streamlit.app/
+
+No local installation is required to access the deployed application.
