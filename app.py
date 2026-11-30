@@ -1,6 +1,6 @@
 
 import streamlit as st
-from ui.evidence_viewer import render_evidence_viewer
+from src.source_viewer import render_evidence_viewer
 from ui.chatbot import render_chatbot
 from ui.dashboard import render_dashboard
 from evaluation.evaluation_dashboard import render_evaluation_dashboard
