@@ -159,25 +159,3 @@ def search(question, companies, fiscal_year, mode="hybrid", top_k=2):
 
     return results
 
-
-# Run this file directly to try a search.
-if __name__ == "__main__":
-    companies = input("Companies, separated by commas: ").split(",")
-    fiscal_year = input("Fiscal year as written in chunks.jsonl: ").strip()
-    question = input("Question: ").strip()
-    mode = input("Mode: keyword, semantic, or hybrid [keyword]: ").strip().lower()
-
-    if not mode:
-        mode = "keyword"
-
-    results = search(question, companies, fiscal_year, mode, top_k=5)
-
-    for company, chunks in results.items():
-        print(f"\nCompany: {company}")
-
-        if not chunks:
-            print("No matching chunks found.")
-
-        for rank, chunk in enumerate(chunks, start=1):
-            print(f"\nRank {rank} | PDF page {chunk['pdf_page']}")
-            print(chunk["text"][:300])
