@@ -1,0 +1,4 @@
+company,fiscal_year,report_id,source_file,total_pages,extracted_pages,empty_pages,total_characters,total_chunks
+TCS,FY2026,TCS_FY26,TCS_FY26.pdf,360,360,0,1099347,1190
+Infosys,FY2026,Infosys_FY26,Infosys_FY26.pdf,383,382,1,1311409,1373
+HCLTech,FY2026,HCLTech_FY26,HCLTech_FY26.pdf,462,462,0,1376031,1482
