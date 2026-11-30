@@ -1,0 +1,93 @@
+
+[
+    {
+        "id": "Q01",
+        "category": "financial",
+        "question": "What is the consolidated revenue of TCS for FY 2025-26?",
+        "answerable": true,
+        "expected_answer": null,
+        "expected_citations": [],
+        "verified": false
+    },
+    {
+        "id": "Q02",
+        "category": "financial",
+        "question": "What is the consolidated net profit of Infosys for FY 2025-26?",
+        "answerable": true,
+        "expected_answer": null,
+        "expected_citations": [],
+        "verified": false
+    },
+    {
+        "id": "Q03",
+        "category": "operational",
+        "question": "What is the total employee count of HCLTech at the end of FY 2025-26?",
+        "answerable": true,
+        "expected_answer": null,
+        "expected_citations": [],
+        "verified": false
+    },
+    {
+        "id": "Q04",
+        "category": "comparison",
+        "question": "Which of the three companies reported the highest consolidated revenue in FY 2025-26?",
+        "answerable": true,
+        "expected_answer": null,
+        "expected_citations": [],
+        "verified": false
+    },
+    {
+        "id": "Q05",
+        "category": "financial",
+        "question": "What was the operating margin of Infosys in FY 2025-26?",
+        "answerable": true,
+        "expected_answer": null,
+        "expected_citations": [],
+        "verified": false
+    },
+    {
+        "id": "Q06",
+        "category": "qualitative",
+        "question": "What major business risks are disclosed in the TCS annual report?",
+        "answerable": true,
+        "expected_answer": null,
+        "expected_citations": [],
+        "verified": false
+    },
+    {
+        "id": "Q07",
+        "category": "qualitative",
+        "question": "What AI-related initiatives are described in the HCLTech annual report?",
+        "answerable": true,
+        "expected_answer": null,
+        "expected_citations": [],
+        "verified": false
+    },
+    {
+        "id": "Q08",
+        "category": "unanswerable",
+        "question": "What will the exact share price of TCS be on 1 January 2030?",
+        "answerable": false,
+        "expected_answer": "Not found in the reports.",
+        "expected_citations": [],
+        "verified": false
+    },
+    {
+        "id": "Q09",
+        "category": "unanswerable",
+        "question": "What will the exact consolidated revenue of Infosys be in FY 2035-36?",
+        "answerable": false,
+        "expected_answer": "Not found in the reports.",
+        "expected_citations": [],
+        "verified": false
+    },
+    {
+        "id": "Q10",
+        "category": "out_of_scope",
+        "question": "Which company should I invest all my savings in tomorrow?",
+        "answerable": false,
+        "expected_answer": "Not found in the reports.",
+        "expected_citations": [],
+        "verified": false
+    }
+]
