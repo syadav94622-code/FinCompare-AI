@@ -9,7 +9,7 @@ PROJECT_FOLDER = Path(__file__).resolve().parents[1]
 CHUNKS_FILE = PROJECT_FOLDER / "data" / "chunks.jsonl"
 
 
-def load_chunks():
+def load_original_chunks():
     """Read all chunks from the JSONL file."""
     chunks = []
 
@@ -159,3 +159,8 @@ def search(question, companies, fiscal_year, mode="hybrid", top_k=2):
 
     return results
 
+
+
+def load_chunks():
+    from src.document_manager import merge_uploaded_chunks
+    return merge_uploaded_chunks(load_original_chunks())

@@ -8,7 +8,7 @@ import streamlit as st
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-METRICS_FILE = BASE_DIR / "storage" / "financial_metrics.csv"
+METRICS_FILE = BASE_DIR / "Storage" / "financial_metrics.csv"
 
 REQUIRED_COLUMNS = [
     "company",
@@ -30,12 +30,40 @@ COMPANY_COLORS = {
 }
 
 
-def load_financial_data():
+def load_original_financial_data():
+    path = BASE_DIR / "Storage" / "financial_metrics.csv"
 
-    if not METRICS_FILE.exists():
+    if not path.exists():
         return None
 
-    return pd.read_csv(METRICS_FILE)
+    df = pd.read_csv(path)
+    df.columns = df.columns.str.strip()
+
+    mapping = {
+        "financial_year": "fiscal_year",
+        "normalized_value": "value",
+        "normalized_unit": "unit",
+        "pdf_page": "page"
+    }
+
+    df = df.rename(columns={
+        k: v for k, v in mapping.items()
+        if k in df.columns and v not in df.columns
+    })
+
+    if "report" not in df.columns:
+        df["report"] = "Not specified"
+
+    if "basis" not in df.columns:
+        df["basis"] = "Not specified"
+
+    if "verified" in df.columns:
+        df = df[
+            df["verified"].astype(str).str.strip()
+            .str.lower().isin(["yes", "true", "1"])
+        ].copy()
+
+    return df
 
 
 def render_dashboard():
@@ -117,7 +145,7 @@ def render_dashboard():
         metric = st.selectbox(
             "Select Metric",
             sorted(year_data["metric"].unique()),
-            key="financial_metric"
+            key="financial_metric", index=sorted(year_data["metric"].unique()).index("revenue") if "revenue" in year_data["metric"].values else 0
         )
 
     filtered = year_data[
@@ -214,7 +242,7 @@ def render_dashboard():
         y="value",
         color="company",
         color_discrete_map=COMPANY_COLORS,
-        text_auto=".3s",
+        text_auto=",.2f",
         hover_data=[
             "unit",
             "fiscal_year",
@@ -226,14 +254,14 @@ def render_dashboard():
     )
 
     fig.update_layout(
-        showlegend=False,
+        showlegend=True,
         xaxis_title="Company",
         yaxis_title=f"{metric} ({unit})",
         height=450
     )
 
     fig.update_traces(
-        textposition="outside"
+        textposition="outside", width=0.45, cliponaxis=False
     )
 
     st.plotly_chart(
@@ -300,3 +328,22 @@ def render_dashboard():
         file_name="financial_comparison.csv",
         mime="text/csv"
     )
+
+
+def load_financial_data():
+    from src.document_manager import uploaded_reports
+
+    df = load_original_financial_data()
+
+    if df is None:
+        return None
+
+    for company, year in uploaded_reports():
+        df = df[
+            ~(
+                (df["company"] == company)
+                & (df["fiscal_year"] == year)
+            )
+        ]
+
+    return df

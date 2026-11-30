@@ -182,3 +182,26 @@ __marimo__/
 .streamlit/secrets.toml
 data/reports/*.pdf
 .venv/
+
+# Environment and secrets
+.env
+.venv/
+
+# Backup files
+*.bak
+
+# Temporary debugging files
+employee_evidence.txt
+financial_evidence.txt
+integration_code.txt
+
+# Python cache
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Duplicate annual reports
+data/HCLTech_2025_26.pdf
+data/Infosys_2025_26.pdf
+data/TCS_2025_26.pdf
+

@@ -1,4 +1,4 @@
-﻿
+
 import time
 import streamlit as st
 
@@ -9,6 +9,90 @@ def open_evidence(company, page):
 
 
 def run_pipeline(question):
+    import re
+    from time import perf_counter
+    from src.retrieval import load_chunks
+    from generation.refusal_handler import refusal
+
+    started = perf_counter()
+
+    from datetime import date
+
+    q = question.lower()
+
+    future_years = [
+        int(y) for y in re.findall(r"\b(20\d{2})\b", q)
+        if int(y) > date.today().year
+    ]
+
+    stock_query = re.search(
+        r"\b(share price|stock price|stock value|price target)\b",
+        q
+    )
+
+    prediction_query = re.search(
+        r"\b(will|predict|forecast|prediction|future|expected)\b",
+        q
+    )
+
+    if stock_query and (
+        future_years or prediction_query
+    ):
+        result = refusal()
+        result["answer"] = (
+            "Information not available in the uploaded reports. "
+            "Future share prices cannot be determined "
+            "from historical annual reports."
+        )
+        result["retrieved_chunks"] = []
+        result["retrieval_mode"] = "scope_check"
+        result["latency_ms"] = round(
+            (perf_counter() - started) * 1000, 2
+        )
+        return result
+
+
+    years = re.findall(
+        r"\bFY\s*(20\d{2})\b",
+        question,
+        re.I
+    )
+
+    if years:
+        available = {
+            c["fiscal_year"] for c in load_chunks()
+        }
+
+        requested = {"FY" + year for year in years}
+
+        if requested.isdisjoint(available):
+            result = refusal()
+            result["retrieved_chunks"] = []
+            result["latency_ms"] = round(
+                (perf_counter() - started) * 1000, 2
+            )
+            return result
+
+    return run_checked_pipeline(question)
+
+
+def run_checked_pipeline(question):
+    from time import perf_counter
+    from src.employee_lookup import employee_lookup
+
+    start = perf_counter()
+    result = employee_lookup(question)
+
+    if result is not None:
+        result["latency_ms"] = round(
+            (perf_counter() - start) * 1000, 2
+        )
+        return result
+
+    return run_rag_pipeline(question)
+
+
+def run_rag_pipeline(question):
 
     start = time.perf_counter()
 

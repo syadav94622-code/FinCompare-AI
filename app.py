@@ -1,3 +1,4 @@
+from ui.admin import render_admin
 
 import streamlit as st
 from src.source_viewer import render_evidence_viewer
@@ -8,7 +9,7 @@ from evaluation.evaluation_dashboard import render_evaluation_dashboard
 # Application configuration
 st.set_page_config(
     page_title="FinCompare AI",
-    page_icon="📊",
+    page_icon="Financial",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -28,7 +29,7 @@ with st.sidebar:
             "Home",
             "Financial Dashboard",
             "AI Assistant",
-            "Evidence Viewer",
+            "Evidence Viewer", "Admin Portal",
             "AI Evaluation"
         ],
         key="navigation",
@@ -38,9 +39,9 @@ with st.sidebar:
     st.divider()
 
     st.subheader("Companies")
-    st.write("• TCS")
-    st.write("• Infosys")
-    st.write("• HCLTech")
+    st.write("- TCS")
+    st.write("- Infosys")
+    st.write("- HCLTech")
 
     st.caption("Fiscal Year: 2025-26")
 
@@ -74,23 +75,23 @@ if page == "Home":
 
     with col1:
         st.info(
-            "📊 Financial Dashboard\n\n"
+            "Financial Financial Dashboard\n\n"
             "Compare financial performance across companies."
         )
 
         st.info(
-            "📄 Evidence Viewer\n\n"
+            "Document Evidence Viewer\n\n"
             "Verify information using original annual reports."
         )
 
     with col2:
         st.info(
-            "💬 AI Assistant\n\n"
+            "Chat AI Assistant\n\n"
             "Ask questions grounded in annual reports."
         )
 
         st.info(
-            "🎯 AI Evaluation\n\n"
+            "Evaluation AI Evaluation\n\n"
             "Measure accuracy, citations and reliability."
         )
 
@@ -113,3 +114,8 @@ elif page == "Evidence Viewer":
 elif page == "AI Evaluation":
 
     render_evaluation_dashboard()
+
+
+elif page == "Admin Portal":
+    render_admin()
+

@@ -1,4 +1,4 @@
-"""Public API for the UI. Can inject a fake LLM in unit tests."""
+﻿"""Public API for the UI. Can inject a fake LLM in unit tests."""
 import logging
 from time import perf_counter
 from .llm_client import generate_json
@@ -56,4 +56,11 @@ def generate_answer(question, retrieved_chunks, *, llm=None):
     except Exception as exc:
         # Never log API keys, full prompts, or raw model responses.
         logger.warning('Generation rejected or unavailable: %s', type(exc).__name__)
+        if type(exc) is ValueError and exc.__traceback__.tb_next is None:
+            logger.warning('Validation detail: %s', str(exc))
+        elif type(exc) is ValueError and exc.__traceback__.tb_next.tb_frame.f_code.co_name == 'validate_claim':
+            logger.warning('Validation detail: %s', str(exc))
+        elif type(exc) is ValueError and exc.__traceback__.tb_next.tb_frame.f_code.co_name == 'generate_json':
+            logger.warning('Model response validation failed')
         return finish(extractive_fallback(question, chunks))
+

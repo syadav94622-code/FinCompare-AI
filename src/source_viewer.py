@@ -1,3 +1,4 @@
+from src.document_manager import uploaded_reports
 
 from pathlib import Path
 
@@ -47,9 +48,16 @@ def render_evidence_viewer():
         sources["company"] == company
     ].iloc[0]
 
+    memory_report = uploaded_reports().get(
+        (company, source["fiscal_year"])
+    )
+
+    if memory_report:
+        source = memory_report
+
     pdf_path = REPORTS_DIR / source["source_file"]
 
-    if not pdf_path.exists():
+    if not memory_report and not pdf_path.exists():
 
         st.error(f"PDF not found: {pdf_path.name}")
 
@@ -59,7 +67,16 @@ def render_evidence_viewer():
 
     try:
 
-        with pymupdf.open(pdf_path) as document:
+        pdf_data = (
+            memory_report["pdf_bytes"]
+            if memory_report
+            else pdf_path.read_bytes()
+        )
+
+        with pymupdf.open(
+            stream=pdf_data,
+            filetype="pdf"
+        ) as document:
 
             total_pages = len(document)
 
@@ -159,7 +176,7 @@ def render_evidence_viewer():
 
             st.download_button(
                 "Download Original Annual Report",
-                data=pdf_path.read_bytes(),
+                data=pdf_data,
                 file_name=pdf_path.name,
                 mime="application/pdf"
             )

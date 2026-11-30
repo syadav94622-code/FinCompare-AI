@@ -1,4 +1,4 @@
-NOT_FOUND = 'Not found in the reports.'
+﻿NOT_FOUND = 'Information not available in the uploaded reports.'
 
 
 def refusal():
@@ -7,3 +7,4 @@ def refusal():
 
 def error(message):
     return {'status': 'error', 'answer': message, 'citations': [], 'mode': 'none'}
+

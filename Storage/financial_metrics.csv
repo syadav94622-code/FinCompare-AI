@@ -1,7 +1,13 @@
-company,financial_year,metric,raw_value,raw_unit,normalized_value,normalized_unit,pdf_page,verified
-TCS,FY2025,revenue,,,,,,no
-TCS,FY2025,net_profit,,,,,,no
-Infosys,FY2025,revenue,,,,,,no
-Infosys,FY2025,net_profit,,,,,,no
-HCLTech,FY2025,revenue,,,,,,no
-HCLTech,FY2025,net_profit,,,,,,no
+company,financial_year,metric,raw_value,raw_unit,normalized_value,normalized_unit,pdf_page,verified,report,basis,verification_method,definition
+TCS,FY2026,revenue,267021.0,INR crore,267021.0,INR crore,58,yes,TCS_FY26,Consolidated,Extracted report text,revenue
+TCS,FY2026,net_profit,52820.0,INR crore,52820.0,INR crore,58,yes,TCS_FY26,Consolidated,Extracted report text,Profit attributable to owners
+TCS,FY2026,revenue_growth,4.6,%,4.6,%,58,yes,TCS_FY26,Consolidated,Extracted report text,revenue_growth
+TCS,FY2026,net_profit_margin,19.78,%,19.78,%,58,yes,TCS_FY26,Consolidated,Calculated from extracted figures,Profit attributable to owners / revenue * 100
+Infosys,FY2026,revenue,178650.0,INR crore,178650.0,INR crore,287,yes,Infosys_FY26,Consolidated,Extracted report text,revenue
+Infosys,FY2026,net_profit,29440.0,INR crore,29440.0,INR crore,16,yes,Infosys_FY26,Consolidated,Extracted report text,Profit attributable to owners
+Infosys,FY2026,revenue_growth,9.6,%,9.6,%,81,yes,Infosys_FY26,Consolidated,Extracted report text,revenue_growth
+Infosys,FY2026,net_profit_margin,16.48,%,16.48,%,16,yes,Infosys_FY26,Consolidated,Calculated from extracted figures,Profit attributable to owners / revenue * 100
+HCLTech,FY2026,revenue,130144.0,INR crore,130144.0,INR crore,115,yes,HCLTech_FY26,Consolidated,Extracted report text,revenue
+HCLTech,FY2026,net_profit,16642.0,INR crore,16642.0,INR crore,115,yes,HCLTech_FY26,Consolidated,Extracted report text,Profit attributable to owners
+HCLTech,FY2026,revenue_growth,11.2,%,11.2,%,115,yes,HCLTech_FY26,Consolidated,Extracted report text,revenue_growth
+HCLTech,FY2026,net_profit_margin,12.79,%,12.79,%,115,yes,HCLTech_FY26,Consolidated,Calculated from extracted figures,Profit attributable to owners / revenue * 100
