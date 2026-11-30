@@ -1,7 +1,11 @@
-streamlit
+﻿streamlit
 pandas
 plotly
 pymupdf
 pytest
 numpy
-# Optional acceleration: faiss-cpu
+python-dotenv
+rank-bm25
+sentence-transformers
+google-genai
+torch
